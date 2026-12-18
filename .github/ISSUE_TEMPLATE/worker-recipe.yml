@@ -1,0 +1,63 @@
+name: Worker recipe
+description: Propose or claim a worker recipe for a new domain, built from the template with refusal tests.
+title: "Worker recipe: "
+labels: ["worker-recipe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A worker recipe starts from the design worksheet in docs/creating-a-worker.md. One worker, one domain, one mailbox. Read verbs first where the domain allows; mutating verbs carry confirm arguments and exact human approval. Use placeholder paths and generic names; never paste mailbox contents, secrets, or personal paths from a real machine.
+  - type: textarea
+    id: domain
+    attributes:
+      label: The domain and the repeating work
+      description: What work repeats, who asks, how often, and what the asker does with the answer?
+    validations:
+      required: true
+  - type: textarea
+    id: verbs
+    attributes:
+      label: The verb list
+      description: Each verb with arguments and types, mutating flag, confirm requirement, and timeout. Name the deliberately absent verbs and why the absent verbs stay absent.
+    validations:
+      required: true
+  - type: textarea
+    id: gates-fences
+    attributes:
+      label: Gates and fences
+      description: Exact approval for each mutating verb, and the allowlisted roots every path argument must resolve inside.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and read-back
+      description: How does the human verify each verb outcome from result files? Which read verb verifies each mutating verb?
+    validations:
+      required: true
+  - type: checkboxes
+    id: refusal-tests
+    attributes:
+      label: Refusal tests planned or written
+      description: Tests prove the refusals as well as the successes.
+      options:
+        - label: Unknown verb halts the worker
+        - label: Malformed job halts the worker
+        - label: Unknown keys halt the worker
+        - label: Path traversal outside the fence is refused
+        - label: Missing or wrong confirm is refused
+        - label: Timeout records a result, halts, and leaves no orphans
+        - label: Missing required tool refuses startup
+        - label: Failed command is a result and the loop continues
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof so far
+      description: Hand-proof steps run, smoke job result summary, and known limits stated plainly.
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and versions
+      description: Operating system, Python version, and tool versions the recipe depends on.
+    validations:
+      required: true

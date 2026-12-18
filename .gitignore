@@ -1,0 +1,28 @@
+# Mailboxes and runtime state: never commit live runner state.
+dev/agent-runner/
+mailbox/
+**/mailbox/
+notes/
+
+# Live configuration with real paths. Example configs are
+# committed; the edited copies are not.
+watchdog.json
+registry.json
+agent.json
+*.plist
+!watchdog/dev.mailboxrunners.watchdog.plist
+
+# Logs, pid, heartbeat, and status files.
+*.log
+*.pid
+heartbeat.json
+status.json
+audit.log
+child.json
+watchdog.request
+watchdog.state.json
+conductor-spawn.log
+
+# Python caches.
+__pycache__/
+*.pyc

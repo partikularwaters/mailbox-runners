@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mailbox-runners/schemas/verb-catalog.schema.json",
+  "title": "Mailbox Runners verb catalog",
+  "description": "A machine-readable catalog a worker ships beside its script, so an agent can discover the worker verbs, argument keys, and gates before writing its first job, without reading worker code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["worker", "verbs"],
+  "properties": {
+    "worker": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "verbs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/verb" }
+    }
+  },
+  "$defs": {
+    "verb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mutating", "args"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "mutating": { "type": "boolean",
+                      "description": "True when the verb changes state. Mutating verbs require args.confirm equal to the verb name and the owner approval of the exact action." },
+        "confirm": { "type": "string",
+                     "description": "The exact args.confirm value, present for mutating verbs." },
+        "args": {
+          "type": "object",
+          "description": "Declared argument keys. Each value describes the argument: type, required, and a short description. Unknown argument keys halt the worker.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string" },
+              "required": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

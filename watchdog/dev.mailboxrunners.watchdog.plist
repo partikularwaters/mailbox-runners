@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Watchdog LaunchAgent template. Replace every /path/to/
+     placeholder with your real paths, then install by hand after
+     the watchdog has passed its proof steps. The generated file
+     with real paths is local configuration; never commit it. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.mailboxrunners.watchdog</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>/path/to/mailbox-runners/watchdog/watchdog.py</string>
+		<string>run</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/path/to/mailbox-runners/watchdog</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/path/to/mailbox-runners/watchdog/watchdog.launchd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/path/to/mailbox-runners/watchdog/watchdog.launchd.log</string>
+</dict>
+</plist>

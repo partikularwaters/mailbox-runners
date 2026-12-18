@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mailbox-runners/schemas/status.schema.json",
+  "title": "Mailbox Runners status file",
+  "description": "status.json in each mailbox, rewritten by the worker on every state change. A stale status file means the worker is not running.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runner", "state", "current_job", "updated_at", "pid", "detail"],
+  "properties": {
+    "runner": { "type": "string" },
+    "state": { "type": "string",
+               "enum": ["idle", "running", "halted", "stopped"] },
+    "current_job": { "type": ["string", "null"] },
+    "updated_at": { "type": "string" },
+    "pid": { "type": "integer" },
+    "detail": { "type": "string" }
+  }
+}

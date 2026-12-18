@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First public release, in preparation.
+
+- Watchdog, conductor, and runner family core, proven on macOS.
+- Fixed-verb mailbox protocol with strict job keys, bounded job
+  logs, process-group timeouts, and fail-closed halts.
+- Git write verbs disabled by default, opt-in per repository,
+  confirm argument enforced by the runner.
+- Platform adapter seam in every component. Native Windows
+  support is contributor-led; components refuse to start on
+  Windows with a pointer to the contributor guide.
+- OpenCode agent worker as an optional example, allowlists from
+  a configuration file.
+- GitHub worker as an optional example: Actions inspection plus
+  gated `repo-create` and `repo-establish` verbs, so publishing
+  a new repository is approval-only for the human.
+- Verification verb table examples for Python, Laravel and PHP,
+  and Rust, beside the shipped Node and TypeScript table.
+- Single-worker template with tests and a verb catalog.
+- JSON Schemas for job, result, status, registry, and verb
+  catalog files.
+- Family installer that refuses to overwrite existing runners.

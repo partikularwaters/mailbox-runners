@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mailbox-runners/schemas/job.schema.json",
+  "title": "Mailbox Runners job file",
+  "description": "One numbered request file, NNN.request.json, written to a temporary name and renamed into the worker mailbox jobs folder. A job names one fixed verb and validated arguments. A job never carries a command line. Unknown keys halt the worker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verb"],
+  "properties": {
+    "verb": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The fixed verb name, exactly as declared in the worker verb catalog."
+    },
+    "args": {
+      "type": "object",
+      "description": "Arguments for the verb. Only the keys the verb declares are accepted; unknown argument keys halt the worker. Mutating verbs require args.confirm equal to the verb name.",
+      "default": {}
+    }
+  }
+}

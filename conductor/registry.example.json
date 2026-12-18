@@ -1,0 +1,39 @@
+{
+  "worker_path_dirs": [
+    "~/.local/bin",
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    "/usr/bin",
+    "/bin",
+    "/usr/sbin",
+    "/sbin"
+  ],
+  "workers": [
+    {
+      "name": "example-app",
+      "kind": "family",
+      "root": "/path/to/example-app",
+      "script": "/path/to/example-app/scripts/act-runner.py",
+      "mailboxes": {
+        "act": "/path/to/example-app/dev/agent-runner/act",
+        "git": "/path/to/example-app/dev/agent-runner/git",
+        "ver": "/path/to/example-app/dev/agent-runner/ver"
+      },
+      "desired": "stopped",
+      "pid": null,
+      "restart_times": []
+    },
+    {
+      "name": "notes-worker",
+      "kind": "single",
+      "root": "/path/to/notes-worker",
+      "script": "/path/to/notes-worker/worker.py",
+      "mailboxes": {
+        "main": "/path/to/notes-worker/mailbox"
+      },
+      "desired": "stopped",
+      "pid": null,
+      "restart_times": []
+    }
+  ]
+}

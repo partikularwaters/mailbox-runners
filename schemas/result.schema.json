@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mailbox-runners/schemas/result.schema.json",
+  "title": "Mailbox Runners result file",
+  "description": "NNN.result.json, written by the worker beside the request. Family and template workers write the detailed shape; the conductor writes the compact shape. A halt is reported in the result before the worker exits.",
+  "oneOf": [
+    { "$ref": "#/$defs/workerResult" },
+    { "$ref": "#/$defs/conductorResult" }
+  ],
+  "$defs": {
+    "workerResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "verb", "ok", "exit_code", "error",
+                   "started_at", "finished_at", "duration_s",
+                   "summary", "log"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9]{3,}$" },
+        "verb": { "type": ["string", "null"] },
+        "ok": { "type": "boolean" },
+        "exit_code": { "type": ["integer", "null"] },
+        "error": { "type": ["string", "null"] },
+        "started_at": { "type": "string" },
+        "finished_at": { "type": "string" },
+        "duration_s": { "type": "number" },
+        "summary": { "type": "string" },
+        "log": { "type": ["string", "null"],
+                 "description": "Bounded job log file name, NNN.log, beside the result." }
+      }
+    },
+    "conductorResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "result": { "description": "Verb result payload when ok is true." },
+        "halt": { "type": "string",
+                  "description": "Halt reason when ok is false. The conductor exits after writing a halt result." }
+      }
+    }
+  }
+}

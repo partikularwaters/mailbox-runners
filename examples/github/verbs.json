@@ -1,0 +1,61 @@
+{
+  "worker": "gh-runner",
+  "verbs": [
+    {
+      "name": "runs",
+      "mutating": false,
+      "args": {
+        "limit": "integer 1..20, default 5"
+      }
+    },
+    {
+      "name": "view",
+      "mutating": false,
+      "args": {
+        "run_id": "numeric string"
+      }
+    },
+    {
+      "name": "log-failed",
+      "mutating": false,
+      "args": {
+        "run_id": "numeric string"
+      }
+    },
+    {
+      "name": "repo-view",
+      "mutating": false,
+      "args": {
+        "name": "repo slug"
+      }
+    },
+    {
+      "name": "repo-create",
+      "mutating": true,
+      "confirm": "repo-create <name>",
+      "args": {
+        "name": "repo slug",
+        "visibility": "public|private",
+        "description": "optional one line",
+        "confirm": "exact"
+      }
+    },
+    {
+      "name": "repo-establish",
+      "mutating": true,
+      "confirm": "repo-establish <name>",
+      "args": {
+        "name": "repo slug",
+        "local_path": "<repos root>/<name>",
+        "branch": "main",
+        "remote_url": "pinned owner URL",
+        "files": "exact list, xor add_all",
+        "add_all": "boolean, xor files",
+        "subject": "one line",
+        "body": "optional",
+        "trailer": "optional",
+        "confirm": "exact"
+      }
+    }
+  ]
+}

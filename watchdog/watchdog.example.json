@@ -1,0 +1,14 @@
+{
+  "conductor_script": "/path/to/mailbox-runners/conductor/conductor.py",
+  "conductor_args": [],
+  "python_executable": "/usr/bin/python3",
+  "heartbeat_file": "/path/to/mailbox-runners/conductor/heartbeat.json",
+  "pid_file": "/path/to/mailbox-runners/watchdog/conductor.pid",
+  "log_file": "/path/to/mailbox-runners/watchdog/watchdog.log",
+  "check_interval_seconds": 5.0,
+  "heartbeat_stale_seconds": 30.0,
+  "restart_backoff_seconds": [2.0, 5.0, 15.0, 30.0, 60.0],
+  "max_restarts_per_window": 5,
+  "restart_window_seconds": 600.0,
+  "stop_grace_seconds": 10.0
+}

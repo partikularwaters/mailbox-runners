@@ -1,0 +1,35 @@
+{
+  "worker": "example-worker",
+  "description": "Template single worker. Replace these example verbs with your domain verbs and keep this catalog beside the script so agents can discover the verbs before writing a job.",
+  "verbs": [
+    {
+      "name": "ping",
+      "description": "Prove the mailbox loop. Returns pong.",
+      "mutating": false,
+      "args": {}
+    },
+    {
+      "name": "write-note",
+      "description": "Write one note file inside notes/.",
+      "mutating": true,
+      "confirm": "write-note",
+      "args": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Simple file name, no path separators."
+        },
+        "text": {
+          "type": "string",
+          "required": true,
+          "description": "Note contents."
+        },
+        "confirm": {
+          "type": "string",
+          "required": true,
+          "description": "Must equal write-note."
+        }
+      }
+    }
+  ]
+}

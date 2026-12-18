@@ -1,0 +1,65 @@
+name: Use case proposal
+description: Propose a Mailbox Runners use case from a real setup, or an illustrative sketch worth building.
+title: "Use case: "
+labels: ["use-case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The Verb Contract governs every use case: fixed verbs, no command lines in job files, confirm arguments on mutating verbs, path fences, fail-closed halts, and evidence files for every job. The fields below teach the contract while collecting the proposal. Use placeholder paths and generic names; never paste mailbox contents, secrets, or personal paths from a real machine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What work repeats, who asks for the work, and what the asker does with the answer?
+    validations:
+      required: true
+  - type: dropdown
+    id: label
+    attributes:
+      label: Label
+      description: Proven means proven in a real setup with result files to show. Illustrative means a sketch awaiting a builder.
+      options:
+        - Proven in a real setup
+        - Illustrative sketch
+        - Proven in part, boundary stated below
+    validations:
+      required: true
+  - type: textarea
+    id: verbs
+    attributes:
+      label: The verbs
+      description: List each proposed verb with arguments, mutating flag, and confirm requirement. Name the verbs deliberately absent, and state why the absent verbs stay absent.
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: The human gates
+      description: For each mutating verb, what exact approval does the human give before the job is written? Exact files, exact message, exact target?
+    validations:
+      required: true
+  - type: textarea
+    id: fences
+    attributes:
+      label: The fences
+      description: Which allowlisted roots must every path argument resolve inside? Justify every root beyond the first.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The evidence
+      description: Which result fields, log lines, or follow-up read verbs let the human verify the outcome without trusting a report?
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limits and failure reports
+      description: Where does the use case break down? Setups where the Verb Contract failed belong here, with the failure stated plainly.
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and versions
+      description: Operating system, Python version, and Mailbox Runners version, where known.

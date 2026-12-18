@@ -1,0 +1,57 @@
+name: Bug report
+description: Report behavior that breaks the documented contract, with sanitized evidence.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suspected vulnerabilities belong in private vulnerability reporting through the Security tab, not in a public issue. For ordinary bugs, sanitized evidence lets the maintainer reproduce the problem: a job file with placeholder paths, the result file or halt reason, and the verb catalog entry involved. Never paste secrets, credentials, personal paths, or mailbox contents from a real machine.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what the contract promises instead
+      description: Name the worker and verb involved, and cite the document or principle the behavior breaks.
+    validations:
+      required: true
+  - type: textarea
+    id: job
+    attributes:
+      label: Sanitized example job
+      description: The job JSON with placeholder paths and generic names.
+      render: json
+  - type: textarea
+    id: result
+    attributes:
+      label: Result file, status, or halt reason
+      description: The result JSON, the status detail, or the audit lines, sanitized.
+      render: json
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps from a clean install where possible, including install and start commands.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and versions
+      description: Operating system, Python version, Mailbox Runners version, and relevant tool versions.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Runner family (act, git, verification)
+        - Conductor
+        - Watchdog
+        - Agent example worker
+        - Worker template
+        - Installer
+        - Documentation
+        - Other
+    validations:
+      required: true

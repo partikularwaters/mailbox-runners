@@ -1,0 +1,9 @@
+{
+  "workdir_allowlist": [
+    "/path/to/your-projects"
+  ],
+  "prompt_roots": [
+    "/path/to/your-projects",
+    "/path/to/mailbox-runners/examples/agent-opencode/prompts"
+  ]
+}

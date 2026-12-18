@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mailbox-runners/schemas/registry.schema.json",
+  "title": "Mailbox Runners conductor registry",
+  "description": "registry.json owned by the conductor. Desired state persists here so recovery after a restart needs no human. The live registry contains real paths and is never committed; see conductor/registry.example.json for a template.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workers"],
+  "properties": {
+    "worker_path_dirs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "PATH directories prepended when spawning workers. When absent, the platform adapter defaults apply."
+    },
+    "workers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/worker" }
+    }
+  },
+  "$defs": {
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "root", "script", "mailboxes"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "kind": { "type": "string", "enum": ["family", "single"] },
+        "root": { "type": "string", "minLength": 1 },
+        "script": { "type": "string", "minLength": 1 },
+        "mailboxes": {
+          "type": "object",
+          "description": "Family workers declare act, git, and ver mailboxes. Single workers declare one main mailbox.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "desired": { "type": "string", "enum": ["running", "stopped"],
+                     "default": "stopped" },
+        "pid": { "type": ["integer", "null"], "default": null },
+        "restart_times": { "type": "array",
+                           "items": { "type": "number" },
+                           "default": [] },
+        "args": { "type": "array", "items": { "type": "string" },
+                  "default": [],
+                  "description": "Extra argv passed to the worker script at spawn." }
+      }
+    }
+  }
+}
