@@ -26,3 +26,7 @@ conductor-spawn.log
 # Python caches.
 __pycache__/
 *.pyc
+
+# Operating system metadata.
+.DS_Store
+
