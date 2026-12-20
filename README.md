@@ -41,7 +41,7 @@ Git write verbs deserve a special note. The git runner is read-only by default. 
 
 ## Quickstart
 
-The quickstart installs the runner family into one repository and ends with a real result file. The runner family is three workers that live inside a repository: the act runner starts and restarts the other runners, the git runner answers git questions, and the verification runner runs the repository's typecheck, lint, test, and build verbs.
+The quickstart installs the runner family into one repository and ends with a real result file. The runner family is three workers that live inside a repository: the act runner starts and restarts the other runners, the git runner answers git questions, and the verification runner runs the repository's typecheck, lint, test, and build verbs. A repository with a user interface can add a fourth worker, the app runner, generated from a survey of that repository: pinned dev server, route checks, deterministic click flows in a real browser, and one battery verb. See [docs/app-runner.md](docs/app-runner.md).
 
 Requirements: Python 3.11 or later, git, and a repository to install into. The shipped verification verb table targets Node and TypeScript; [examples/ver-configs/](examples/ver-configs/) carries tables for other stacks.
 
@@ -93,7 +93,7 @@ The smoke-test order matters: a read-only job first, one verification verb secon
 
 Mailbox Runners has three layers, and each layer knows only what the layer needs.
 
-- **Workers** are fixed-verb mailbox runners. The runner family (act, git, verification) lives inside one repository. Single workers serve one domain each: the optional OpenCode agent worker in [examples/agent-opencode/](examples/agent-opencode/) and the GitHub worker in [examples/github/](examples/github/), with gated repo-create and repo-establish verbs, are examples. A worker owns one domain, one mailbox, and a verb list small enough to review.
+- **Workers** are fixed-verb mailbox runners. The runner family (act, git, verification, and the app runner where a user interface exists) lives inside one repository. Single workers serve one domain each: the optional OpenCode agent worker in [examples/agent-opencode/](examples/agent-opencode/) and the GitHub worker in [examples/github/](examples/github/), with gated repo-create and repo-establish verbs, are examples. A worker owns one domain, one mailbox, and a verb list small enough to review.
 - **The conductor** owns the registry of all workers. The conductor registers, activates, stops, restarts, and monitors workers, records each worker's desired state in the registry, and restores the desired set after a restart. The conductor accepts fixed-verb jobs in its own mailbox: `list`, `status`, `activate`, `stop`, `restart`, `register`, and `deregister`.
 - **The watchdog** checks exactly one conductor. The watchdog watches the conductor heartbeat, restarts a conductor that dies or stops heartbeating, caps crash loops, and holds no registry and no knowledge of workers. The watchdog is the root of trust, so the watchdog changes rarely and only by the owner's hand.
 
@@ -112,6 +112,7 @@ Each use case page states the problem, the actors, the worker and its verbs, whe
 - [Many repositories under one conductor](docs/use-cases/multi-repo-supervision.md) (proven)
 - [Delegating to a local command-line agent](docs/use-cases/cli-agent-delegation.md) (proven)
 - [A verification battery pinned to each stack](docs/use-cases/verification-battery.md) (proven for Node and TypeScript)
+- [A click battery generated from the codebase](docs/use-cases/click-battery.md) (proven)
 - [Read-only inspection workers](docs/use-cases/read-only-inspection.md) (proven as a pattern)
 - [Writing repositories with exact-file commits](docs/use-cases/writing-repos.md) (proven)
 - [Overnight work with recovery](docs/use-cases/overnight-recovery.md) (proven in part)
@@ -125,6 +126,7 @@ Each use case page states the problem, the actors, the worker and its verbs, whe
 - [docs/protocol.md](docs/protocol.md): job, result, status, and audit formats, precise enough to implement a client or a worker in another language.
 - [docs/security.md](docs/security.md): the threat model in plain words.
 - [docs/creating-a-worker.md](docs/creating-a-worker.md): the design worksheet and the step-by-step path from template to tested worker.
+- [docs/app-runner.md](docs/app-runner.md): survey-then-generate process for the app runner, its verbs, and the click battery.
 - [docs/contributing-windows.md](docs/contributing-windows.md): the Windows adapter guide for contributors.
 - [skills/mailbox-runners/SKILL.md](skills/mailbox-runners/SKILL.md): the installable agent skill form of the operating contract.
 

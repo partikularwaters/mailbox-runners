@@ -23,3 +23,10 @@ First public release, in preparation.
 - JSON Schemas for job, result, status, registry, and verb
   catalog files.
 - Family installer that refuses to overwrite existing runners.
+- App runner in the family: survey-then-generate process, pinned
+  dev lifecycle, route check, deterministic click flows from a
+  committed inventory, local-database preflight, credentials by
+  variable name from a git-ignored file, and one battery verb
+  returning one record. Playwright install shape is asked first:
+  per-repository, unified, or none. Proven in two repositories
+  of different natures, sample mode and local database.

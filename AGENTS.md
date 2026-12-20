@@ -47,7 +47,7 @@ The audit log, `audit.log` in each mailbox, records one line per job with the ve
 
 ## Verbs that need human approval of the exact action
 
-Read verbs are free to use: the git read verbs (`git-status`, `git-diff`, `git-diff-staged`, `git-log`, `git-branch`, `git-show`, `git-remote`, `git-stash-list`, `git-fetch`), the verification verbs (`typecheck`, `lint`, `test`, `test-file`, `build`), conductor `list` and `status`, and the agent example verb `opencode-models`.
+Read verbs are free to use: the git read verbs (`git-status`, `git-diff`, `git-diff-staged`, `git-log`, `git-branch`, `git-show`, `git-remote`, `git-stash-list`, `git-fetch`), the verification verbs (`typecheck`, `lint`, `test`, `test-file`, `build`), conductor `list` and `status`, the app runner read verbs (`inventory`, `db-status`, `route-check`, and dev `status`), and the agent example verb `opencode-models`.
 
 Mutating verbs need the human's approval of the exact action before the job is written. Exact approval means the human approved the specific files, the specific message, the specific branch, or the specific worker, as the verb requires. A general instruction to "handle the commits" is not approval of an exact commit. The mutating verbs are:
 
@@ -60,6 +60,7 @@ Mutating verbs need the human's approval of the exact action before the job is w
   one establish approval covers init, remote, add, commit, and
   plain push together because the job carries all of them
   exactly. Push is never force.
+- App runner mutating verbs: `dev` start and stop, `db-start`, `clicks`, `screenshot`, and `battery`, each confirm-matched. The human approves the verb table, the major flows, and the Playwright install shape at generation time, following [docs/app-runner.md](docs/app-runner.md). A `clicks` job names flow ids only; the agent never writes a selector, a URL, or a step into a job, and credentials reach flows by variable name only, never as values in a job file.
 - Agent example verb `opencode-run`, which runs a local command-line agent from a prompt file inside an allowlisted folder. The human approves the prompt file, the workdir, and the model. The delegated agent's output is never evidence; the agent verifies delegated work through the repository runners and file reads.
 
 The confirm argument proves the job writer intended the action. The confirm argument does not prove the human approved the action, and the confirm argument is not authentication. The approval conversation with the human is the gate, and the confirm argument is the receipt that the gate was considered.

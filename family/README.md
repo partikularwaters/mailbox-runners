@@ -1,7 +1,7 @@
 # Runner family
 
 The repo runner family is the part a first install usually starts with:
-three fixed-verb mailbox runners that live inside your
+fixed-verb mailbox runners that live inside your
 repository, so an agent with file access but no shell can run
 bounded local work and read the evidence back.
 
@@ -33,9 +33,18 @@ bounded local work and read the evidence back.
   example; adapt the CONFIG block to your stack, or copy a table
   from `examples/ver-configs/`. Build is the last step of the
   battery, a check, never a delivery step.
+- `app-runner.py` (repositories with a user interface only):
+  pinned dev lifecycle, `route-check`, `inventory`, `clicks`,
+  `screenshot`, `battery`, and local-database `db-status` and
+  `db-start`. Generated per repository by the survey process in
+  `docs/app-runner.md`; only the CONFIG block adapts, and an
+  unadapted CONFIG refuses to run. `click-battery.mjs` is the
+  deterministic click script the runner invokes, and
+  `click-inventory.example.json` shows the inventory shape. The
+  verification runner stays static gates only.
 
 Each runner has its own mailbox under `dev/agent-runner/`
-(`act/`, `git/`, `ver/`), each with its own `jobs/` folder,
+(`act/`, `git/`, `ver/`, and `app/` where installed), each with its own `jobs/` folder,
 `status.json`, `STOP`, `audit.log`, and job sequence starting at
 001. Execution stays in the repository: the family is one source,
 and the installed runners are per-repository copies.
@@ -70,8 +79,10 @@ python3 scripts/install-family.py /path/to/your-repo
 The installer copies the five family files into
 `<repo>/scripts/`, refuses to overwrite existing runner files,
 and adds `dev/agent-runner/` to the repository `.gitignore`.
+With `--with-app`, the installer also copies the app runner
+files for a repository with a user interface.
 
-Manual install is the same five files copied by hand into
+Manual install is the same files copied by hand into
 `<repo>/scripts/`, plus the `.gitignore` line.
 
 Then:

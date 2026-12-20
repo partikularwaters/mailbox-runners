@@ -3,6 +3,8 @@
 
 Copies the runner family (act, git, and verification runners, the
 shared core, and the platform adapter) into <repo>/scripts/, and
+with --with-app also the app runner files for a repository with a
+user interface, and
 adds the mailbox folder to the repository .gitignore. The
 installer refuses to overwrite any existing runner file: an
 installed family is the owner's copy, adapted to the repository,
@@ -36,10 +38,16 @@ FAMILY_FILES = (
     "runner_core.py",
     "platform_adapter.py",
 )
+APP_FILES = (
+    "app-runner.py",
+    "click-battery.mjs",
+    "click-inventory.example.json",
+)
 MAILBOX_GITIGNORE_LINE = "dev/agent-runner/"
 
 
-def install(target: Path, source: Path) -> list[Path]:
+def install(target: Path, source: Path,
+            with_app: bool = False) -> list[Path]:
     """Copy the family into target/scripts. Returns copied paths.
 
     Raises ValueError, copying nothing, when the target is not a
@@ -48,13 +56,14 @@ def install(target: Path, source: Path) -> list[Path]:
     """
     if not target.is_dir():
         raise ValueError(f"target repository not found: {target}")
-    missing = [name for name in FAMILY_FILES
+    names = FAMILY_FILES + (APP_FILES if with_app else ())
+    missing = [name for name in names
                if not (source / name).is_file()]
     if missing:
         raise ValueError(f"family source incomplete, missing: "
                          f"{missing} in {source}")
     scripts_dir = target / "scripts"
-    existing = [name for name in FAMILY_FILES
+    existing = [name for name in names
                 if (scripts_dir / name).exists()]
     if existing:
         raise ValueError(
@@ -63,7 +72,7 @@ def install(target: Path, source: Path) -> list[Path]:
             f"first if you really mean to reinstall.")
     scripts_dir.mkdir(parents=True, exist_ok=True)
     copied = []
-    for name in FAMILY_FILES:
+    for name in names:
         destination = scripts_dir / name
         shutil.copyfile(source / name, destination)
         copied.append(destination)
@@ -85,6 +94,10 @@ def main(argv=None) -> int:
                     "repository.")
     parser.add_argument("target", help="target repository root")
     parser.add_argument(
+        "--with-app", action="store_true",
+        help="also copy the app runner files (user interface "
+             "repositories; see docs/app-runner.md)")
+    parser.add_argument(
         "--source",
         default=str(Path(__file__).resolve().parent.parent
                     / "family"),
@@ -94,7 +107,7 @@ def main(argv=None) -> int:
     target = Path(args.target).expanduser().resolve()
     source = Path(args.source).expanduser().resolve()
     try:
-        copied = install(target, source)
+        copied = install(target, source, with_app=args.with_app)
     except ValueError as exc:
         print(f"install refused: {exc}", file=sys.stderr)
         return 1

@@ -9,6 +9,7 @@ Each use case page follows one shape: the problem, the actors, the worker and it
 - [Many repositories under one conductor](multi-repo-supervision.md): proven. One registry, desired state per worker, and recovery of the desired set after restarts.
 - [Delegating to a local command-line agent](cli-agent-delegation.md): proven. A worker runs a local agent from a prompt file inside allowlisted folders, and repository runners verify the delegated work.
 - [A verification battery pinned to each stack](verification-battery.md): proven for Node and TypeScript, with example tables for other stacks. Each repository declares typecheck, lint, test, and build verbs pinned to the repository stack.
+- [A click battery generated from the codebase](click-battery.md): proven. The app runner clicks the major surface in a real browser and returns one battery record with screenshots.
 - [Read-only inspection workers](read-only-inspection.md): proven as a pattern. A worker exposes only read verbs over an external system, such as continuous-integration status through the GitHub CLI.
 - [Writing repositories with exact-file commits](writing-repos.md): proven. One single worker serves several writing repositories through an allowlist, with no push verb at all.
 - [Overnight work with recovery](overnight-recovery.md): proven in part. The watchdog and the conductor keep workers alive across crashes and restarts, and audit logs reconstruct the night.

@@ -1,0 +1,148 @@
+{
+  "elements": [
+    {
+      "id": "nav-library",
+      "kind": "nav",
+      "major": true,
+      "name": "Library",
+      "role": "link",
+      "route": "home"
+    },
+    {
+      "id": "create-item",
+      "kind": "cta",
+      "major": true,
+      "name": "Create",
+      "role": "button",
+      "route": "new-item"
+    },
+    {
+      "id": "sign-out",
+      "kind": "auth",
+      "major": true,
+      "name": "Sign out",
+      "role": "button",
+      "route": "home"
+    },
+    {
+      "id": "el-email",
+      "route": "login",
+      "role": "textbox",
+      "name": "Email",
+      "kind": "auth",
+      "major": true
+    },
+    {
+      "id": "el-password",
+      "route": "login",
+      "role": "textbox",
+      "name": "Password",
+      "kind": "auth",
+      "major": true
+    },
+    {
+      "id": "el-sign-in",
+      "route": "login",
+      "role": "button",
+      "name": "Sign in",
+      "kind": "auth",
+      "major": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "sign-in",
+      "name": "Local test user signs in",
+      "major": true,
+      "steps": [
+        {
+          "do": "goto",
+          "route": "login"
+        },
+        {
+          "do": "fill",
+          "element": "el-email",
+          "value_env": "APP_TEST_EMAIL"
+        },
+        {
+          "do": "fill",
+          "element": "el-password",
+          "value_env": "APP_TEST_PASSWORD"
+        },
+        {
+          "do": "click",
+          "element": "el-sign-in"
+        },
+        {
+          "do": "expect-text",
+          "text": "Dashboard"
+        }
+      ]
+    },
+    {
+      "id": "nav-to-library",
+      "major": true,
+      "name": "Main navigation reaches the library",
+      "steps": [
+        {
+          "do": "goto",
+          "route": "home"
+        },
+        {
+          "do": "click",
+          "element": "nav-library"
+        },
+        {
+          "contains": "/library",
+          "do": "expect-url"
+        },
+        {
+          "do": "screenshot",
+          "name": "library"
+        }
+      ]
+    },
+    {
+      "id": "create-item",
+      "major": true,
+      "name": "Create opens the editor on the new item",
+      "steps": [
+        {
+          "do": "goto",
+          "route": "new-item"
+        },
+        {
+          "do": "click",
+          "element": "create-item"
+        },
+        {
+          "do": "expect-text",
+          "text": "Compose"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "home",
+      "major": true,
+      "path": "/"
+    },
+    {
+      "id": "library",
+      "major": true,
+      "path": "/library"
+    },
+    {
+      "id": "new-item",
+      "major": true,
+      "path": "/item/new"
+    },
+    {
+      "id": "login",
+      "path": "/login",
+      "major": true
+    }
+  ],
+  "version": 1
+}
