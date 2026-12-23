@@ -12,8 +12,9 @@ First public release, in preparation.
 - Platform adapter seam in every component. Native Windows
   support is contributor-led; components refuse to start on
   Windows with a pointer to the contributor guide.
-- OpenCode agent worker as an optional example, allowlists from
-  a configuration file.
+- Agent worker as an optional example, allowlists from a
+  configuration file: OpenCode verbs plus `agy-models` and
+  plan-mode `agy-run` with an effort level, prompt files only.
 - GitHub worker as an optional example: Actions inspection plus
   gated `repo-create` and `repo-establish` verbs, so publishing
   a new repository is approval-only for the human. The example

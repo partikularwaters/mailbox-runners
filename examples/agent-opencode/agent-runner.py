@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Agent worker example: fixed-verb CLI agent runs (OpenCode).
+"""Agent worker example: fixed-verb CLI agent runs (OpenCode and agy).
 
 This is an optional example worker, not part of the core. One
 worker delegates work to a local command-line agent through fixed
-verbs: opencode-models lists models, opencode-run runs one prompt
-file. A job names a prompt file under an allowlisted root, a
+verbs: opencode-models and agy-models list models, opencode-run
+and agy-run run one prompt file. The agy run is plan mode only. A job names a prompt file under an allowlisted root, a
 workdir from the allowlist, a model matching the validated
 pattern, and a timeout under the cap. The job never carries a
 command line or inline prompt text. Commands run as argv lists
@@ -57,6 +57,8 @@ LABEL = "agent-runner"
 POLL_SECONDS = 0.5
 REQUEST_RE = re.compile(r"^(\d{3,})\.request\.json$")
 MODEL_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._:-]+$")
+AGY_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()/-]{0,80}$")
+AGY_EFFORTS = {"low", "medium", "high", "xhigh"}
 # Set by configure() from the owner's configuration file. Empty
 # until configured, and validation refuses every job while empty:
 # an unconfigured worker grants no authority at all.
@@ -246,7 +248,101 @@ def run_models(args: dict):
     return code == 0, code, output[-OUTPUT_MAX_CHARS:]
 
 
-FUNCTIONS = {"opencode-run": run_opencode, "opencode-models": run_models}
+
+def validate_agy_run(args: dict):
+    if not WORKDIR_ALLOWLIST:
+        raise ValueError(
+            "worker not configured: no workdir allowlist. Copy "
+            "agent.example.json to agent.json and edit the paths.")
+    unknown = set(args) - {"prompt_path", "workdir", "model",
+                           "effort", "timeout"}
+    if unknown:
+        raise ValueError(f"unknown args: {sorted(unknown)}")
+    prompt_raw = args.get("prompt_path")
+    if not isinstance(prompt_raw, str) or not prompt_raw:
+        raise ValueError("needs args.prompt_path")
+    prompt_path = Path(prompt_raw).expanduser().resolve()
+    if not under(prompt_path, [r.resolve() for r in PROMPT_ROOTS]):
+        raise ValueError("prompt_path outside allowlisted roots")
+    if not prompt_path.is_file():
+        raise ValueError("prompt_path is not a file")
+    if prompt_path.stat().st_size > PROMPT_MAX_BYTES:
+        raise ValueError("prompt file too large")
+    workdir_raw = args.get("workdir")
+    if not isinstance(workdir_raw, str) or not workdir_raw:
+        raise ValueError("needs args.workdir")
+    workdir = Path(workdir_raw).expanduser().resolve()
+    if not under(workdir, [r.resolve() for r in WORKDIR_ALLOWLIST]):
+        raise ValueError("workdir outside allowlist")
+    if not workdir.is_dir():
+        raise ValueError("workdir is not a directory")
+    model = args.get("model")
+    if not isinstance(model, str) or not AGY_MODEL_RE.match(model):
+        raise ValueError("model must match agy model pattern")
+    effort = args.get("effort", "medium")
+    if effort not in AGY_EFFORTS:
+        raise ValueError("effort must be low, medium, high, or xhigh")
+    timeout = args.get("timeout", TIMEOUT_DEFAULT)
+    if not isinstance(timeout, int) or isinstance(timeout, bool):
+        raise ValueError("timeout must be an integer")
+    if timeout < 10 or timeout > TIMEOUT_CAP:
+        raise ValueError(f"timeout must be 10..{TIMEOUT_CAP}")
+    return prompt_path, workdir, model, effort, timeout
+
+
+def agy_argv(agy, model, effort, workdir, timeout, prompt):
+    # Plan mode only: the delegated agent reads and proposes, and
+    # the workdir is added explicitly, never inherited.
+    return [agy, "--model", model, "--effort", effort,
+            "--mode", "plan", "--add-dir", str(workdir),
+            "--print-timeout", f"{timeout}s", "-p", prompt]
+
+
+def find_agy():
+    return shutil.which("agy") or (
+        str(Path.home() / ".local/bin/agy")
+        if (Path.home() / ".local/bin/agy").is_file() else None)
+
+
+def run_agy(args: dict):
+    prompt_path, workdir, model, effort, timeout = \
+        validate_agy_run(args)
+    prompt = prompt_path.read_text(encoding="utf-8")
+    agy = find_agy()
+    if not agy:
+        return False, 127, "agy not found on PATH"
+    argv = agy_argv(agy, model, effort, workdir, timeout, prompt)
+    code, output, timed_out = platform_adapter.run_command(
+        argv, cwd=workdir, timeout=timeout + 60,
+        env=opencode_env(workdir))
+    if timed_out:
+        header = (f"agy-run model={model} effort={effort} "
+                  f"workdir={workdir} prompt={prompt_path} "
+                  f"TIMEOUT after {timeout}s\n")
+        return False, None, header + output[-OUTPUT_MAX_CHARS:]
+    header = (f"agy-run model={model} effort={effort} "
+              f"workdir={workdir} prompt={prompt_path} "
+              f"exit={code}\n")
+    return code == 0, code, header + output[-OUTPUT_MAX_CHARS:]
+
+
+def run_agy_models(args: dict):
+    if args:
+        raise ValueError("agy-models takes no args")
+    agy = find_agy()
+    if not agy:
+        return False, 127, "agy not found on PATH"
+    code, output, timed_out = platform_adapter.run_command(
+        [agy, "models"], timeout=120,
+        env={**os.environ, "NO_COLOR": "1", "FORCE_COLOR": "0"})
+    if timed_out:
+        return False, None, output[-OUTPUT_MAX_CHARS:]
+    return code == 0, code, output[-OUTPUT_MAX_CHARS:]
+
+
+FUNCTIONS = {"opencode-run": run_opencode,
+             "opencode-models": run_models,
+             "agy-run": run_agy, "agy-models": run_agy_models}
 
 
 def run_job(job_id, request_path):
@@ -271,6 +367,8 @@ def run_job(job_id, request_path):
     try:
         if verb == "opencode-run":
             validate_opencode_run(args)
+        elif verb == "agy-run":
+            validate_agy_run(args)
         elif args:
             raise ValueError(f"{verb} takes no args")
     except ValueError as exc:
@@ -317,8 +415,8 @@ def main() -> int:
     except (NotImplementedError, ValueError) as exc:
         print(f"{LABEL}: refusing to start: {exc}", flush=True)
         return 2
-    if not shutil.which("opencode"):
-        print(f"{LABEL}: opencode not found on PATH; refusing to start",
+    if not shutil.which("opencode") and not find_agy():
+        print(f"{LABEL}: neither opencode nor agy found on PATH; refusing to start",
               flush=True)
         return 1
     JOBS_DIR.mkdir(parents=True, exist_ok=True)

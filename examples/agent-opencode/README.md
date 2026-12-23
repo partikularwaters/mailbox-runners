@@ -1,7 +1,7 @@
-# Agent worker example: OpenCode delegation
+# Agent worker example: OpenCode and agy delegation
 
 An optional example worker that delegates work to a local
-command-line agent, OpenCode, through fixed verbs. The worker is
+command-line agent, OpenCode or agy, through fixed verbs. The worker is
 supervised by the conductor like any other worker, or started by
 hand for a first proof.
 
@@ -9,6 +9,14 @@ hand for a first proof.
 
 - `opencode-models`: list models from `opencode models`. No
   arguments.
+- `agy-models`: list models from `agy models`. No arguments.
+- `agy-run`: run one prompt file in plan mode. Arguments:
+  `prompt_path`, `workdir`, and `timeout` as for
+  `opencode-run`; `model` matching the agy model pattern;
+  `effort` one of `low`, `medium`, `high`, `xhigh`, default
+  `medium`. The argv is pinned: plan mode, the workdir added
+  explicitly, a print timeout, and the prompt text from the
+  file. No other mode exists.
 - `opencode-run`: run one prompt file. Arguments:
   - `prompt_path`: a file under an allowlisted prompt root.
   - `workdir`: a folder under the workdir allowlist.
