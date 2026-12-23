@@ -1,9 +1,9 @@
-# GitHub worker example: repo create and establish
+# GitHub worker example: repo create, establish, and gated history verbs
 
 An optional example worker that inspects GitHub through the
-`gh` CLI and carries two gated write verbs for publishing a new
-repository, so the human approves and never couriers git
-commands. Supervised by the conductor like any other worker, or
+`gh` CLI and carries gated write verbs for publishing and
+maintaining a repository, so the human approves and never
+couriers git commands. Supervised by the conductor like any other worker, or
 started by hand for a first proof. Requires the `gh` CLI signed
 in as the owner.
 
@@ -11,7 +11,8 @@ in as the owner.
 
 - `GH_RUNNER_OWNER`: the GitHub owner every verb is pinned to.
   Set it in the worker environment before starting. The shipped
-  default is the author's owner; change it to yours.
+  default is the placeholder `your-github-owner`; change it to
+  yours.
 - `GH_RUNNER_REPOS_ROOT`: folder that holds new local repos.
   Default `~/repos`. `repo-establish` refuses any local path
   outside `<repos root>/<name>`.
@@ -19,7 +20,9 @@ in as the owner.
 ## Verbs
 
 Read-only: `runs`, `view`, `log-failed` (Actions inspection),
-and `repo-view` (existence, URL, visibility for `<owner>/<name>`).
+`repo-view` (existence, URL, visibility for `<owner>/<name>`),
+and `repo-status` (branch, head, remote, status, staged set,
+log, and tracked checks for the pinned local repo; no mutation).
 
 Gated writes, each needing the human's approval of the exact
 action in chat before the job is written:
@@ -43,7 +46,39 @@ action in chat before the job is written:
   the job carries all three exactly. A mid-sequence failure
   reports the partial state; nothing rolls back.
 
-No delete, rename, settings, or rerun verb exists. Establishing
+- `repo-commit`: exact-file commit and plain push in an
+  established pinned repo. Args `name`, `local_path`,
+  `remote_url`, `files` (exact list), `subject`, optional
+  `body` and `trailer`, `confirm` exactly `repo-commit <name>`.
+  Refuses a non-main branch, work in progress, a pre-staged
+  index, a non-pinned remote, a head that differs from
+  `origin/main`, secret-shaped names, missing files, and changes
+  beyond the approved files.
+- `repo-refresh-history`: history refresh of an established
+  pinned repo. Args `name`, `local_path`, `remote_url`,
+  `remove_files` (exact list), `subject`, optional `body` and
+  `trailer`, `confirm` exactly `repo-refresh-history <name>`.
+  Preserves the working tree minus `remove_files`, rewrites
+  `main` to one clean root commit, and force-pushes with lease
+  pinned to the fetched remote head. Refuses on any mismatch,
+  secret-shaped files, or a remove file surviving into the new
+  tree.
+- `repo-scrub-history`: removal of a credential-shaped code
+  from the head commit of an established pinned repo. Args
+  `name`, `local_path`, `remote_url`, `file`, `expected_head`,
+  `confirm` exactly `repo-scrub-history <name>`. The code is
+  extracted inside the runner from the head file and never
+  logged; the working-tree file is the cleaned replacement and
+  the only change. Refuses a code in any commit other than
+  HEAD, extra remote refs, and head or origin mismatch. The
+  rewrite preserves parent, author, committer, and message,
+  force-pushes with lease, and verifies the code absent from
+  every reachable commit and tree.
+
+No delete, rename, settings, or rerun verb exists. The two
+history verbs rewrite published history; each needs the human's
+approval of the exact removal, message, rewrite, and force push
+before the job is written. Establishing
 a repo is three gated steps: `repo-create`, local files written
 and byte-verified, then `repo-establish`. Approval for one step
 is not approval for the next.

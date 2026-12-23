@@ -30,6 +30,17 @@
       }
     },
     {
+      "name": "repo-status",
+      "mutating": false,
+      "args": {
+        "name": "repo slug",
+        "local_path": "<repos root>/<name>",
+        "branch": "main",
+        "remote_url": "pinned owner URL",
+        "check_files": "optional exact list"
+      }
+    },
+    {
       "name": "repo-create",
       "mutating": true,
       "confirm": "repo-create <name>",
@@ -54,6 +65,49 @@
         "subject": "one line",
         "body": "optional",
         "trailer": "optional",
+        "confirm": "exact"
+      }
+    },
+    {
+      "name": "repo-commit",
+      "mutating": true,
+      "confirm": "repo-commit <name>",
+      "args": {
+        "name": "repo slug",
+        "local_path": "<repos root>/<name>",
+        "remote_url": "pinned owner URL",
+        "files": "exact list",
+        "subject": "one line",
+        "body": "optional",
+        "trailer": "optional",
+        "confirm": "exact"
+      }
+    },
+    {
+      "name": "repo-refresh-history",
+      "mutating": true,
+      "confirm": "repo-refresh-history <name>",
+      "args": {
+        "name": "repo slug",
+        "local_path": "<repos root>/<name>",
+        "remote_url": "pinned owner URL",
+        "remove_files": "exact list",
+        "subject": "one line",
+        "body": "optional",
+        "trailer": "optional",
+        "confirm": "exact"
+      }
+    },
+    {
+      "name": "repo-scrub-history",
+      "mutating": true,
+      "confirm": "repo-scrub-history <name>",
+      "args": {
+        "name": "repo slug",
+        "local_path": "<repos root>/<name>",
+        "remote_url": "pinned owner URL",
+        "file": "repo-relative path",
+        "expected_head": "head hash",
         "confirm": "exact"
       }
     }

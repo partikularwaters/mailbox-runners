@@ -16,7 +16,12 @@ First public release, in preparation.
   a configuration file.
 - GitHub worker as an optional example: Actions inspection plus
   gated `repo-create` and `repo-establish` verbs, so publishing
-  a new repository is approval-only for the human.
+  a new repository is approval-only for the human. The example
+  also carries read-only `repo-status`, exact-file
+  `repo-commit`, and the gated history verbs
+  `repo-refresh-history` and `repo-scrub-history`, the latter
+  removing a credential-shaped code from the head commit with
+  the code extracted inside the runner and never logged.
 - Verification verb table examples for Python, Laravel and PHP,
   and Rust, beside the shipped Node and TypeScript table.
 - Single-worker template with tests and a verb catalog.

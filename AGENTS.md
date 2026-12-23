@@ -47,19 +47,25 @@ The audit log, `audit.log` in each mailbox, records one line per job with the ve
 
 ## Verbs that need human approval of the exact action
 
-Read verbs are free to use: the git read verbs (`git-status`, `git-diff`, `git-diff-staged`, `git-log`, `git-branch`, `git-show`, `git-remote`, `git-stash-list`, `git-fetch`), the verification verbs (`typecheck`, `lint`, `test`, `test-file`, `build`), conductor `list` and `status`, the app runner read verbs (`inventory`, `db-status`, `route-check`, and dev `status`), and the agent example verb `opencode-models`.
+Read verbs are free to use: the git read verbs (`git-status`, `git-diff`, `git-diff-staged`, `git-log`, `git-branch`, `git-show`, `git-remote`, `git-stash-list`, `git-fetch`), the verification verbs (`typecheck`, `lint`, `test`, `test-file`, `build`), conductor `list` and `status`, the app runner read verbs (`inventory`, `db-status`, `route-check`, and dev `status`), the GitHub example read verb `repo-status`, and the agent example verb `opencode-models`.
 
 Mutating verbs need the human's approval of the exact action before the job is written. Exact approval means the human approved the specific files, the specific message, the specific branch, or the specific worker, as the verb requires. A general instruction to "handle the commits" is not approval of an exact commit. The mutating verbs are:
 
 - Git write verbs: `commit`, `amend`, `push`, `checkout`, and `restore`. The git runner is read-only by default, the write verbs require the owner to set `ENABLE_WRITE_VERBS = True` in the installed `git-runner.py`, and each write verb job carries `args.confirm` equal to the verb name. A `commit` job stages exactly the listed files and commits with exactly the listed message, so the agent drafts the commit from the actual `git-diff` output, shows the draft to the human, and writes the job only after the human approves the draft as written. After the job runs, the agent reads back the new commit hash and the remaining `git-status` before reporting what landed. Pushing is a separate verb and a separate approval, and push is plain push only, never force.
 - Act runner `activate`, with `args.confirm` equal to `"activate"` and a target of `git`, `ver`, or `all`. Activation restarts a runner after a script edit, and the act runner compile-checks the child script before touching a healthy instance.
 - Conductor mutating verbs: `activate`, `stop`, `restart`, `register`, and `deregister`, each with `args.confirm` equal to the verb name. Registering a worker adds authority to the system, so registration needs the human's approval of the worker, the root path, and the script path.
-- GitHub example verbs `repo-create` and `repo-establish`. The
-  human approves the exact name and visibility for creation, and
-  the exact file list, subject, body, and trailer for establish;
-  one establish approval covers init, remote, add, commit, and
-  plain push together because the job carries all of them
-  exactly. Push is never force.
+- GitHub example verbs `repo-create`, `repo-establish`,
+  `repo-commit`, `repo-refresh-history`, and
+  `repo-scrub-history`. The human approves the exact name and
+  visibility for creation, and the exact file list, subject,
+  body, and trailer for establish and commit; one establish or
+  commit approval covers its steps together because the job
+  carries all of them exactly. The history verbs rewrite
+  published history and force-push with lease, so the human
+  approves the exact removal, message, rewrite, and force push;
+  the scrub verb extracts the credential-shaped code inside the
+  runner and never logs it. Every other push is plain, never
+  force.
 - App runner mutating verbs: `dev` start and stop, `db-start`, `clicks`, `screenshot`, and `battery`, each confirm-matched. The human approves the verb table, the major flows, and the Playwright install shape at generation time, following [docs/app-runner.md](docs/app-runner.md). A `clicks` job names flow ids only; the agent never writes a selector, a URL, or a step into a job, and credentials reach flows by variable name only, never as values in a job file.
 - Agent example verb `opencode-run`, which runs a local command-line agent from a prompt file inside an allowlisted folder. The human approves the prompt file, the workdir, and the model. The delegated agent's output is never evidence; the agent verifies delegated work through the repository runners and file reads.
 
