@@ -25,6 +25,8 @@ jobs:
         run: python -m unittest discover -s family/tests -v
       - name: Agent example tests
         run: python -m unittest discover -s examples/agent-opencode/tests -v
+      - name: GitHub example tests
+        run: python -m unittest discover -s examples/github/tests -v
       - name: Template worker tests
         run: python -m unittest discover -s templates/worker/tests -v
       - name: Repository invariant tests
